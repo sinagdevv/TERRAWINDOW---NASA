@@ -32,7 +32,9 @@ RUN python -m pip install --no-cache-dir \
       ./backend/data_integration
 COPY scripts/provision_render_data.py ./scripts/provision_render_data.py
 RUN python ./scripts/provision_render_data.py
-RUN chmod +x ./scripts/start-render.sh && mkdir -p /tmp/terrawindow-cache
+RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2" \
+    && chmod +x ./scripts/start-render.sh \
+    && mkdir -p /tmp/terrawindow-cache
 
 EXPOSE 10000
 CMD ["/app/scripts/start-render.sh"]

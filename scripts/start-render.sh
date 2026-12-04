@@ -27,10 +27,12 @@ for _ in $(seq 1 180); do
     echo "TERRAWINDOW process exited during startup" >&2
     exit 1
   fi
-  if python -c 'import urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=1)' 2>/dev/null \
-    && python -c 'import os,urllib.request; urllib.request.urlopen("http://127.0.0.1:"+os.environ["PORT"]+"/health", timeout=1)' 2>/dev/null; then
-    ready=1
-    break
+  if (echo > /dev/tcp/127.0.0.1/8000) 2>/dev/null \
+    && (echo > "/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; then
+    if python -c 'import os,urllib.request; urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=2); urllib.request.urlopen("http://127.0.0.1:"+os.environ["PORT"]+"/health", timeout=2)' 2>/dev/null; then
+      ready=1
+      break
+    fi
   fi
   sleep 1
 done
