@@ -84,7 +84,7 @@ export function ComputedWindows({ planet }: { planet: Planet }) {
       {state.status === 'offline' && (
         <div className="mt-6"><ServiceUnavailable kind="offline" heading="h3" title="No window can be computed right now" onRetry={recheck} context="This session cannot reach the service, so nothing is computed. No illustrative numbers are shown in place of a calculation." setup="cd backend/geoprocessing && python -m uvicorn terrawindow_geo.api.app:app --port 8000" /></div>
       )}
-      {state.status === 'checking' && <div className="mt-6"><ServiceUnavailable kind="checking" heading="h3" title="Looking for the solar-geometry service" context="Checking whether the service is running." /></div>}
+      {state.status === 'waking' && <div className="mt-6"><ServiceUnavailable kind="waking" heading="h3" title="Starting the scientific service" context="Starting the scientific service. The first request after inactivity may take a little longer." /></div>}
 
       {state.status === 'online' && !primaryDs?.ready && (
         <div className="mt-6"><ServiceUnavailable kind="dataset" heading="h3" title={`The ${bodyName} dataset isn't on this machine`} onRetry={recheck} context={<>The service is running, but its store has no ready {primary.label} raster, so there is nothing to compute on.</>} setup="terrawindow-data list" /></div>

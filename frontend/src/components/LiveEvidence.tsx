@@ -151,7 +151,7 @@ export default function LiveEvidence({ planet = 'moon' }: { planet?: Planet }) {
     <section aria-labelledby={`${id}-h`} className="border-t border-[var(--line)] py-8">
       <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <h2 id={`${id}-h`} className="text-[15px] font-medium">Measured terrain evidence</h2>
-        {state.status === 'online' ? <Pill tone="live">LIVE · LAYER 3 SERVICE v{state.version}</Pill> : state.status === 'offline' ? <Pill tone="warn">SERVICE OFFLINE · DEMONSTRATION ONLY</Pill> : <Pill tone="quiet">CHECKING SERVICE…</Pill>}
+        {state.status === 'online' ? <Pill tone="live">LIVE · LAYER 3 SERVICE v{state.version}</Pill> : state.status === 'offline' ? <Pill tone="warn">SERVICE OFFLINE · DEMONSTRATION ONLY</Pill> : <Pill tone="quiet">SERVICE STARTING…</Pill>}
       </div>
       <p className="mb-4 max-w-3xl text-[14px] text-silver-300">{planet === 'moon' ? 'Everything above is demonstration data. ' : ''}This panel asks the Layer 2/3 service to compute slope and roughness statistics from stored elevation models, with their source and limits.{planet === 'mars' && ' Both sides are measured at the same 926 m scale, two Martian pixels; the 30 m Earth data are aggregated up to it, and nothing is refined. This describes regional terrain, not rover-scale obstacles, and is not a suitability assessment.'}</p>
 
@@ -159,6 +159,8 @@ export default function LiveEvidence({ planet = 'moon' }: { planet?: Planet }) {
         <ServiceUnavailable kind="offline" title="Measured evidence isn't available right now" onRetry={recheck} preview={planet === 'mars' ? JEZERO_PREVIEW : undefined}
           context="This session cannot reach the terrain service, so no measured results are shown and nothing is substituted." setup="cd backend/geoprocessing && python -m uvicorn terrawindow_geo.api.app:app --port 8000" />
       )}
+
+      {state.status === 'waking' && <ServiceUnavailable kind="waking" title="Starting the scientific service" context="Starting the scientific service. The first request after inactivity may take a little longer." />}
 
       {state.status === 'online' && (moons.length === 0 || earths.length === 0) && (
         <ServiceUnavailable kind="dataset" title="The datasets for this comparison aren't on this machine" onRetry={recheck} preview={planet === 'mars' ? JEZERO_PREVIEW : undefined}

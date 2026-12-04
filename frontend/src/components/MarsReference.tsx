@@ -64,8 +64,8 @@ export default function MarsReference({ heading = 'h2' }: { heading?: 'h2' | 'h3
   const context = <>Jezero region of Mars · NASA MOLA topography · 463 m pixels · 76.4°E to 78.6°E, 17.4°N to 19.4°N.</>
   if (state.status !== 'online') {
     return (
-      <ServiceUnavailable heading={heading} kind={state.status === 'checking' ? 'checking' : 'offline'} title="Measured terrain isn't available right now"
-        context={<>{state.status === 'checking' ? 'Looking for the terrain service.' : 'This session cannot reach the terrain service, so no Martian measurements are shown and nothing is substituted.'} {context}</>}
+      <ServiceUnavailable heading={heading} kind={state.status} title={state.status === 'waking' ? 'Starting the scientific service' : "Measured terrain isn't available right now"}
+        context={<>{state.status === 'waking' ? 'Starting the scientific service. The first request after inactivity may take a little longer.' : 'This session cannot reach the terrain service, so no Martian measurements are shown and nothing is substituted.'} {context}</>}
         onRetry={recheck} preview={JEZERO_PREVIEW} setup="cd backend/geoprocessing && python -m uvicorn terrawindow_geo.api.app:app --port 8000" />
     )
   }

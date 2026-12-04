@@ -68,7 +68,7 @@ export function LivePanel({ live }: { live: LiveTerrain }) {
     <div className="w-[min(300px,calc(100vw-120px))] space-y-3.5">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-[13px] font-medium text-paper">Live terrain</h2>
-        {state.status === 'online' ? <LivePill /> : <span className="mono text-xs text-silver-400">{state.status === 'offline' ? 'SERVICE OFFLINE' : 'CHECKING…'}</span>}
+        {state.status === 'online' ? <LivePill /> : <span className="mono text-xs text-silver-400">{state.status === 'offline' ? 'SERVICE OFFLINE' : 'SERVICE STARTING…'}</span>}
       </div>
 
       {state.status === 'offline' && (
@@ -77,6 +77,8 @@ export function LivePanel({ live }: { live: LiveTerrain }) {
           <Button size="sm" onClick={recheck}>Check again</Button>
         </div>
       )}
+
+      {state.status === 'waking' && <p className="text-xs leading-snug text-silver-300">Starting the scientific service. The first request after inactivity may take a little longer.</p>}
 
       {state.status === 'online' && lunarOnly && <p className="text-xs leading-snug text-silver-300">The service has no Earth datasets in its store. Fetch some with Layer 2 (see the README).</p>}
 

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { getDatasets, getHealth } from './client'
+import { connectBackend } from './startup'
 import type { StoredDataset } from './types'
 
 /**
@@ -7,7 +7,7 @@ import type { StoredDataset } from './types'
  * its demonstration data, and the one panel that wants live results says so instead of showing numbers.
  */
 type State =
-  | { status: 'checking' }
+  | { status: 'waking' }
   | { status: 'offline' }
   | { status: 'online'; version: string; stored: StoredDataset[] }
 
@@ -15,16 +15,17 @@ interface Backend { state: State; recheck: () => void }
 const Ctx = createContext<Backend | null>(null)
 
 export function BackendProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>({ status: 'checking' })
+  const [state, setState] = useState<State>({ status: 'waking' })
   const [tick, setTick] = useState(0)
-  const recheck = useCallback(() => { setState({ status: 'checking' }); setTick((t) => t + 1) }, [])
+  const recheck = useCallback(() => { setState({ status: 'waking' }); setTick((t) => t + 1) }, [])
 
   useEffect(() => {
     let live = true
-    Promise.all([getHealth(), getDatasets()])
-      .then(([h, d]) => live && setState({ status: 'online', version: h.version, stored: d.stored_datasets }))
-      .catch(() => live && setState({ status: 'offline' }))
-    return () => { live = false }
+    const controller = new AbortController()
+    connectBackend(controller.signal, () => live && setState((previous) => previous.status === 'waking' ? previous : { status: 'waking' }))
+      .then((backend) => live && setState({ status: 'online', ...backend }))
+      .catch(() => live && !controller.signal.aborted && setState({ status: 'offline' }))
+    return () => { live = false; controller.abort() }
   }, [tick])
 
   const value = useMemo(() => ({ state, recheck }), [state, recheck])

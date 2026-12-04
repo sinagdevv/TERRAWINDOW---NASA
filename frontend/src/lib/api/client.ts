@@ -59,8 +59,8 @@ async function request<T>(path: string, init?: RequestInit, timeoutMs = 120_000)
   return body as T
 }
 
-export const getHealth = () => request<Health>('/health', undefined, 4_000)
-export const getDatasets = () => request<DatasetsResponse>('/v1/datasets', undefined, 10_000)
+export const getHealth = (signal?: AbortSignal, timeoutMs = 4_000) => request<Health>('/health', { signal }, timeoutMs)
+export const getDatasets = (signal?: AbortSignal, timeoutMs = 10_000) => request<DatasetsResponse>('/v1/datasets', { signal }, timeoutMs)
 export const profile = (req: ProfileRequest) => request<TerrainProfile>('/v1/patches/profile', { method: 'POST', body: JSON.stringify(req) })
 export const compare = (req: CompareRequest) => request<ComparisonResult>('/v1/patches/compare', { method: 'POST', body: JSON.stringify(req) })
 export const overlay = (req: OverlayRequest) => request<OverlayResponse>('/v1/patches/overlay', { method: 'POST', body: JSON.stringify(req) })
@@ -68,7 +68,7 @@ export const screen = (req: ScreenRequest) => request<ScreenResponse>('/v1/disco
 
 /** Layers 4 and 5 can take ~25 s on the first call after the service starts (compiling), then a few seconds. */
 const LONG = 180_000
-export const getRehearsalStatus = () => request<RehearsalStatus>('/v1/rehearsal/status', undefined, 6_000)
+export const getRehearsalStatus = (signal?: AbortSignal, timeoutMs = 6_000) => request<RehearsalStatus>('/v1/rehearsal/status', { signal }, timeoutMs)
 export const rehearse = (req: RehearseRequest, signal?: AbortSignal) => request<RehearsalResult>('/v1/rehearsal/evaluate', { method: 'POST', body: JSON.stringify(req), signal }, LONG)
 export const getSuitabilityMetrics = () => request<{ metrics: { id: string; source_layer: 'layer3' | 'layer4'; unit: string; description: string; selectors: string[] }[] }>('/v1/suitability/metrics', undefined, 10_000)
 export const assess = (req: AssessRequest, signal?: AbortSignal) => request<MissionAssessment>('/v1/suitability/assess', { method: 'POST', body: JSON.stringify(req), signal }, LONG)
