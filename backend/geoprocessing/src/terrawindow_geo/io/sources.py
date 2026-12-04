@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import math
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.parse import urlparse
 
 from .. import readiness
@@ -191,6 +191,8 @@ def check_api_access(dataset: DatasetRef) -> None:
         scheme = urlparse(uri).scheme.lower()
         if scheme in {"http", "https"}:
             continue
+        if PureWindowsPath(uri).drive:
+            raise GeoError("source_not_allowed", f"Only http(s) URLs and files in the data folder are allowed: {uri}", status=403)
         if scheme and len(scheme) > 1:  # s3://, /vsi..., file:// and friends; a 1-letter scheme is a Windows drive
             raise GeoError("source_not_allowed", f"Only http(s) URLs and files in the data folder are allowed: {uri}", status=403)
         if uri.startswith("/vsi"):

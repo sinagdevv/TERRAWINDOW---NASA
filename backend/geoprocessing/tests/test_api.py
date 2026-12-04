@@ -106,7 +106,7 @@ def test_errors_share_one_shape(client, plane_tif):
     assert r.status_code == 422 and r.json()["error"]["details"]["issues"]
 
 
-@pytest.mark.parametrize("uri", ["../outside.tif", "C:/Windows/win.ini", "/etc/passwd", "s3://bucket/x.tif", "/vsicurl/http://x/y.tif", "file:///etc/passwd"])
+@pytest.mark.parametrize("uri", ["../outside.tif", "C:/Windows/win.ini", r"C:\Windows\win.ini", "/etc/passwd", "s3://bucket/x.tif", "/vsicurl/http://x/y.tif", "file:///etc/passwd"])
 def test_api_refuses_sources_outside_the_data_folder(client, uri):
     r = client.post("/v1/patches/profile", json={"dataset": {"uri": uri}, "bbox": PLANE["bbox"]})
     assert r.status_code == 403 and r.json()["error"]["code"] == "source_not_allowed"
