@@ -254,6 +254,7 @@ Vercel frontend ──HTTPS──> Cloudflare quick tunnel ──> restricted ga
 ..\.venv\Scripts\python -m terrawindow_geo.cli check
 # 1. scientific API, loopback only, with the verified resource limits (backend\geoprocessing)
 $env:TWGEO_MAX_PATCH_PIXELS=4000000; $env:NUMBA_NUM_THREADS=2
+$env:TWGEO_MARS_MEGDR32_DIR="..\..\solar_geometry_engine\data\mars\mola_megdr\source"
 ..\.venv\Scripts\python -m uvicorn terrawindow_geo.api.app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 8 --no-server-header
 # 2. gateway (backend\gateway)
 ..\.venv\Scripts\python -m uvicorn terrawindow_gateway.app:app --host 127.0.0.1 --port 8787 --workers 1 --no-server-header

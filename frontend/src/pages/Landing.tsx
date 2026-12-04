@@ -127,7 +127,7 @@ const Workspace = memo(function Workspace() {
           <p className="text-[16px]"><span className="font-medium">{s.title}.</span> <span className="text-silver-300">{s.body}</span></p>
           <a href={`#/app/${s.id}`} className="inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-amber hover:underline">Open {s.label} <ArrowRight size={15} aria-hidden /></a>
         </div>
-        <p className="mt-6 max-w-3xl border-t border-[var(--line)] pt-5 text-[14px] text-silver-400"><span className="font-medium text-amber">Working prototype:</span> lunar south-polar rover mobility and navigation under low-angle illumination. <span className="font-medium text-silver-300">Mars:</span> an illustrative reference only. Its terrain is a schematic landform, and no Martian data, lighting model or assessment exists yet.</p>
+        <p className="mt-6 max-w-3xl border-t border-[var(--line)] pt-5 text-[14px] text-silver-400"><span className="font-medium text-amber">Working prototype:</span> lunar south-polar rover mobility and navigation under low-angle illumination. <span className="font-medium text-silver-300">Mars:</span> MOLA terrain and a separate SPICE-based rehearsal calculation are available in the workspace. Visuals on this page remain schematic; computed results are not independently validated or mission-readiness findings.</p>
       </div>
     </section>
   )

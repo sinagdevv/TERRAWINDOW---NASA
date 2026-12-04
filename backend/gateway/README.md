@@ -29,6 +29,7 @@ and the Layer 4 package installed: `pip install -e gateway -e ../solar_geometry_
 ```powershell
 # 1. Scientific API: loopback only, one worker, with the verified resource limits (backend\geoprocessing)
 $env:TWGEO_MAX_PATCH_PIXELS=4000000; $env:NUMBA_NUM_THREADS=2
+$env:TWGEO_MARS_MEGDR32_DIR="..\..\solar_geometry_engine\data\mars\mola_megdr\source"
 ..\.venv\Scripts\python -m uvicorn terrawindow_geo.api.app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 8 --no-server-header
 
 # 2. Gateway (backend\gateway)
