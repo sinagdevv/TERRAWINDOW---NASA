@@ -70,14 +70,20 @@ def download(url: str, path: Path, expected: str) -> None:
 
 def ensure_asset(path: Path, url: str, expected: str) -> None:
     if not path.is_file() or sha256(path) != expected:
+        print(f"Fetching and verifying {path.name} from its recorded source.", flush=True)
         download(url, path, expected)
 
 
 def provision_rasters() -> None:
+    print("Fetching LOLA Site01 surface.", flush=True)
     fetch_dataset("lola-5mpp-site01", ["surface"])
+    print("Preparing Imperial Valley Copernicus region.", flush=True)
     prepare_region("copernicus-glo30", "imperial-valley", -115.6, 32.86, -115.43, 33.005)
+    print("Preparing SF volcanic field Copernicus region.", flush=True)
     prepare_region("copernicus-glo30", "sf-volcanic-field", -112.0, 35.25, -111.35, 35.75)
+    print("Preparing SP Crater Copernicus region.", flush=True)
     prepare_region("copernicus-glo30", "sp-crater", -111.72, 35.51, -111.54, 35.655)
+    print("Preparing Jezero PDS MOLA region.", flush=True)
     prepare_region("mola-megdr128", "jezero", 76.4, 17.4, 78.6, 19.4)
     manifest = json.loads((DATA / "local/manifest.json").read_text(encoding="utf-8"))["datasets"]
     for item in RASTERS:
@@ -108,6 +114,7 @@ def provision_mola_and_kernels() -> None:
         raise RuntimeError("A pinned SPICE hash no longer matches the scientific reference record")
     for filename, url in KERNEL_URLS.items():
         ensure_asset(KERNELS / filename, url, KERNEL_SHA256[filename])
+    print("Verified PDS MOLA inputs and NAIF kernels.", flush=True)
 
 
 if __name__ == "__main__":
