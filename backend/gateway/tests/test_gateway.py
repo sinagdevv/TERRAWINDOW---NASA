@@ -99,6 +99,8 @@ def test_datasets_must_be_known_ids_never_paths_or_urls(setup):
                 {"dataset": {"uri": "http://example.org/x.tif"}},
                 {"dataset": {"path": "C:/Windows/system.ini"}},
                 {"dataset": {"id": "lola-5mpp-site01"}, "candidate": {"dataset": {"uris": ["file:///etc/passwd"]}}},
+                {"candidate": {"dataset": {"id": "jezero-mola-megdr128", "uri": "https://example.org/x.tif"}}},
+                {"candidate": {"dataset": {"id": "jezero-mola-megdr128", "path": "../../etc/passwd"}}},
                 {"dataset": "lola-5mpp-site01"},
                 {"dataset": {"id": "lola-5mpp-site01"}, "kernel_path": "C:/x.bsp"},
             ]
@@ -108,6 +110,47 @@ def test_datasets_must_be_known_ids_never_paths_or_urls(setup):
 
     run(go())
     assert calls == []
+
+
+def test_mars_layer4_provenance_dataset_label_is_not_a_dataset_reference(setup):
+    build, calls = setup
+    # Minimal excerpt from a real Mars Layer 4 response; retain its source label and validation disclosure.
+    layer4_result = {
+        "body": "mars",
+        "source_dataset_id": "MGS MOLA MEGR90N000FB",
+        "observations": [{
+            "time_utc": "2026-12-14T00:00:00+00:00",
+            "target_classification": "SURFACE_FACING_AWAY",
+            "solar_elevation_deg": -53.41439388898602,
+            "source_metadata": {
+                "dataset": "MGS MOLA MEGDR global topography and observation counts",
+                "source_url": "https://pds-geosciences.wustl.edu/mgs/urn-nasa-pds-mgs_mola_topography_derived/meg032/",
+                "observation_coverage": "MEGC90N000FB count value; zero means no observations",
+            },
+        }],
+        "provenance": {"body": "mars", "source_dataset_id": "MGS MOLA MEGR90N000FB"},
+        "evidence": {
+            "implementation_status": "PASS",
+            "real_terrain_execution_status": "PASS",
+            "observational_validation_status": "NOT_VALIDATED",
+        },
+    }
+    payload = {
+        "candidate_id": "mars",
+        "candidate": {"dataset": {"id": "jezero-mola-megdr128"}},
+        "layer4_result": layer4_result,
+    }
+
+    async def go():
+        async with build() as c:
+            response = await c.post("/v1/suitability/assess", json=payload)
+            assert response.status_code == 200, response.text
+            assert response.json() == {"ok": True}
+
+    run(go())
+    assert calls[-1]["candidate"]["dataset"] == {"id": "jezero-mola-megdr128"}
+    assert calls[-1]["layer4_result"]["observations"][0]["source_metadata"] == layer4_result["observations"][0]["source_metadata"]
+    assert calls[-1]["layer4_result"]["evidence"]["observational_validation_status"] == "NOT_VALIDATED"
 
 
 def test_extents_scales_and_sizes_are_bounded(setup):

@@ -41,6 +41,7 @@ SCALE_RANGE_M = (1.0, 10_000.0)
 MAX_SCALES = 8
 PATCH_SIZE_RANGE_M = (100.0, 20_000.0)
 FORBIDDEN_KEYS = {"uri", "uris", "path", "url", "urls", "file", "files", "kernel_path", "kernel_paths"}
+DATASET_REFERENCE_PATHS = {("dataset",), ("candidate", "dataset"), ("reference", "dataset")}
 
 
 @dataclass(frozen=True)
@@ -140,8 +141,9 @@ def _check_bbox(box: dict[str, Any]) -> None:
         raise Invalid(f"bbox may span at most {int(MAX_NATIVE_SPAN_M / 1000)} km")
 
 
-def validate(value: Any, allowed: set[str], key: str = "") -> None:
-    if key == "dataset":
+def validate(value: Any, allowed: set[str], path: tuple[str, ...] = ()) -> None:
+    key = path[-1] if path else ""
+    if path in DATASET_REFERENCE_PATHS:
         _check_dataset(value, allowed)
     elif isinstance(value, dict):
         if {"west", "south", "east", "north"} <= set(value):
@@ -149,12 +151,12 @@ def validate(value: Any, allowed: set[str], key: str = "") -> None:
         for k, v in value.items():
             if k.lower() in FORBIDDEN_KEYS:
                 raise Invalid(f"'{k}' is not accepted")
-            validate(v, allowed, k)
+            validate(v, allowed, (*path, k))
     elif isinstance(value, list):
         if key in ("scales_m", "relief_windows_m") and len(value) > MAX_SCALES:
             raise Invalid(f"{key} may list at most {MAX_SCALES} values")
         for v in value:
-            validate(v, allowed, key)
+            validate(v, allowed, path)
     elif key in ("scales_m", "scale_m", "relief_windows_m") and value is not None:
         if not SCALE_RANGE_M[0] <= _number(value, key) <= SCALE_RANGE_M[1]:
             raise Invalid(f"{key} must be between {SCALE_RANGE_M[0]:g} and {SCALE_RANGE_M[1]:g} m")
