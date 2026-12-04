@@ -17,7 +17,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends bash \
+    && apt-get install -y --no-install-recommends bash libexpat1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY solar_geometry_engine ./solar_geometry_engine
