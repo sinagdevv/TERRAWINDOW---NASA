@@ -522,7 +522,7 @@
       "dataset_id": "lola-5mpp-site01",
       "dataset_name": "LOLA 5 m/pix south-pole site model: Connecting ridge (Site01)",
       "sources": [
-        "C:\\Users\\Gab\\Documents\\GitHub\\Supernobai-NASA\\backend\\data\\lunar\\lola-5mpp-site01\\Site01_final_adj_5mpp_surf.tif"
+        "backend/data/lunar/lola-5mpp-site01/Site01_final_adj_5mpp_surf.tif"
       ],
       "citation": "Barker, M. K., et al. (2021). Improved LOLA elevation maps for south pole landing sites: Error estimates and their impact on illumination conditions. Planetary and Space Science, 203, 105119. https://doi.org/10.1016/j.pss.2020.105119",
       "native_crs": "PROJCS[\"unnamed\",GEOGCS[\"unnamed ellipse\",DATUM[\"unknown\",SPHEROID[\"unnamed\",1737400,0]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433,AUTHORITY[\"EPSG\",\"9122\"]]],PROJECTION[\"Polar_Stereographic\"],PARAMETER[\"latitude_of_origin\",-90],PARAMETER[\"central_meridian\",0],PARAMETER[\"false_easting\",0],PARAMETER[\"false_northing\",0],UNIT[\"metre\",1],AXIS[\"Easting\",NORTH],AXIS[\"Northing\",NORTH]]",
@@ -1416,7 +1416,7 @@
       "dataset_id": "imperial-valley-copernicus-glo30",
       "dataset_name": "Copernicus DEM GLO-30 (public COGs on AWS Open Data): region 'imperial-valley'",
       "sources": [
-        "C:\\Users\\Gab\\Documents\\GitHub\\Supernobai-NASA\\backend\\data\\earth\\regions\\imperial-valley_copernicus-glo30.tif"
+        "backend/data/earth/regions/imperial-valley_copernicus-glo30.tif"
       ],
       "citation": "European Space Agency (2024). Copernicus Global Digital Elevation Model. Distributed by OpenTopography. https://doi.org/10.5069/G9028PQB",
       "native_crs": "EPSG:4326",
