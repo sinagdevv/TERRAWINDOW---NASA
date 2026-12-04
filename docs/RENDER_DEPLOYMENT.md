@@ -11,14 +11,14 @@ This is an infrastructure-only deployment path for the existing scientific API a
 | Branch | `deploy/render-production` |
 | Dockerfile | `./Dockerfile` |
 | Docker context | `.` (repository root) |
-| Plan | Free for a measured preview only |
+| Plan | `0.5c-512mb` (Starter; measured minimum for the seven-day frontend default) |
 | Health check | `/health` |
 | Start command | Dockerfile `CMD`; leave Render's Docker Command blank |
 | Port | Render supplies `PORT`; gateway binds to `0.0.0.0:$PORT` |
 | Internal API | `127.0.0.1:8000` only |
 | Persistent disk | None; image includes read-only source datasets, cache is under `/tmp` |
 
-`render.yaml` declares these settings. Render's Free plan has 512 MB RAM, 0.1 CPU, an ephemeral filesystem, and suspends after 15 idle minutes. It is appropriate for a preview, not a production availability promise. The free service cannot retain runtime filesystem changes. The deploy image provisions fixed input assets during its build, and all computed caches are disposable.
+`render.yaml` declares these settings. Render's Free plan has 512 MB RAM, 0.1 CPU, an ephemeral filesystem, and suspends after 15 idle minutes. It timed out on the tested seven-day request, so select the measured Starter plan. The service has no persistent disk: the deploy image provisions fixed input assets during its build, and all computed caches are disposable.
 
 ## Environment variables
 
@@ -69,10 +69,20 @@ In another terminal, check `http://127.0.0.1:8787/health`, `http://127.0.0.1:878
 - The final image uses pip 26.3. `pip-audit` found no known vulnerabilities in auditable installed Python packages. It could not query the three private, local TERRAWINDOW distributions (`terrawindow-data`, `terrawindow-gateway`, and `terrawindow-geo`) from PyPI.
 - A secret-pattern scan found no matches in tracked working files or reachable Git history for AWS access keys, GitHub tokens, Slack tokens, PEM private keys, or long `sk-` keys. This is a bounded pattern scan, not a full Gitleaks scan.
 
-**Free-tier verdict: HOLD for production.** Health, startup, discovery, and CORS fit the free instance. The 0.1 CPU allocation is too slow for real Moon requests and leaves Earth/Mars close to the gateway timeout. Keep Free only for a preview; the first resource level demonstrated to complete a two-sample Moon request was 512 MiB/0.2 CPU, which is above Free's 0.1 CPU. No paid instance has been selected or deployed.
+**Free-tier verdict: HOLD for production.** Health, discovery, and CORS work, but the exact seven-day frontend default (84 Moon observations) returned 504 at 170 seconds under 512 MiB/0.1 CPU both before and after the cache warmup. Keep Free for endpoint previews only. The measured minimum that completed the full request is Starter (512 MiB/0.5 CPU); its cold and warm requests took 65.0 and 38.5 seconds respectively. The source now specifies the Starter plan, but no hosting has been purchased or deployed.
+
+## Performance recovery (2026-12-04)
+
+Profiling found first-call Numba compilation was the dominant cold-request cost: the original two-observation profile spent 15.8 of 18.1 profiled seconds compiling Numba dispatchers. Raster opens took 0.05 seconds, terrain-cache preparation 2.95 seconds including compilation, and ten SPICE furnish calls 0.14 seconds. Existing terrain preprocessing was already shared across samples; no scientific method, resolution, or sampling interval changed.
+
+The image now runs one real, one-observation Moon evaluation against the packaged LOLA data during the Docker build so Numba's existing `cache=True` kernels are present in the image. On Standard limits (2 GiB/1 CPU), the exact 84-observation frontend request improved from 31.7 to 23.1 seconds cold, with sampled post-request resident memory of 254.6 and 200.1 MiB. Full outputs were field-for-field identical after excluding `generated_at`, and both preserved `NOT_VALIDATED`. At Free limits the request still reached the 170-second gateway timeout; `docker stats` samples were about 209 MiB and the container was not OOM-killed. At Starter limits it passed cold in 65.0 and 101.0 seconds across two runs, and warm in 38.5 seconds. A follow-up cgroup high-water reading was 281,886,720 bytes (268.9 MiB), with zero `high`, `max`, or OOM events.
+
+**Recommended Render instance: Starter (512 MiB RAM, 0.5 CPU).** Standard completed the same workload cold in 22.5 seconds and warm in 25.1 seconds; the sampled resident-memory reading was 258.7 MiB. The sequential Moon, Earth, and Mars smoke run on Standard had a cgroup high-water mark of 445,317,120 bytes, with no memory-limit or OOM events. These are local Docker resource-limit results, not live Render deployment measurements. Keep the gateway's 170-second timeout and single-heavy-request limit.
+
+This performance change was prepared with OpenAI Codex. It changes only build-time cache warmup and deployment documentation; no generated scientific data, scientific conclusions, frontend code, or NASA branding were added. The submitted project disclosure should be reviewed by the team before publishing this branch.
 
 ## Competition, licensing, and security boundaries
 
-This branch changes infrastructure only; it leaves the competition submission, scientific methods, and frontend source untouched. The repository already cites the source datasets and describes SI tool use in its README. However, there is no tracked license file and the README says no license has been added. The 2026 participant terms require original solution materials to be freely available or OSI licensed and require sources to be cited. Resolve the repository's intended license before publishing this branch or making the service public. Copernicus attribution and the NAIF unmodified-kernel redistribution terms are recorded above; PDS and LOLA provenance and checksums are retained in the source data records and `docs/SCIENTIFIC_REFERENCES.md`.
+This branch adds a build-time performance warmup to the deployment setup; it leaves scientific methods and frontend source untouched. The repository already cites the source datasets and describes SI tool use in its README. However, there is no tracked license file and the README says no license has been added. The 2026 participant terms require original solution materials to be freely available or OSI licensed and require sources to be cited. Resolve the repository's intended license before publishing this branch or making the service public. Copernicus attribution and the NAIF unmodified-kernel redistribution terms are recorded above; PDS and LOLA provenance and checksums are retained in the source data records and `docs/SCIENTIFIC_REFERENCES.md`.
 
-No remote push or Render deployment has been performed. Local container validation does not establish that Render can reach every upstream data host during its Docker build or that the deployed Render URL passes live checks.
+No remote push or Render deployment has been performed. Local container validation does not establish that Render can reach every upstream data host during its Docker build or that the deployed Render URL passes live checks. The official 2026 Project Submission Guide permits SI use, requires its use in code/data to be acknowledged in descriptive text and metadata, asks teams to cite all code and resources (including open-source materials), and forbids generated content from using NASA branding. These changes have not been submitted as an update to the judged entry; the team should review the new performance work and its disclosure before publication. [Official Project Submission Guide](https://www.spaceappschallenge.org/resources/project-submission-guide/) [Challenge terms](https://www.spaceappschallenge.org/legal/)

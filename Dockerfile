@@ -32,6 +32,8 @@ RUN python -m pip install --no-cache-dir \
       ./backend/data_integration
 COPY scripts/provision_render_data.py ./scripts/provision_render_data.py
 RUN python ./scripts/provision_render_data.py
+COPY scripts/warm_rehearsal_numba_cache.py ./scripts/warm_rehearsal_numba_cache.py
+RUN python ./scripts/warm_rehearsal_numba_cache.py
 RUN python -m pip install --no-cache-dir --upgrade "pip>=26.2" \
     && chmod +x ./scripts/start-render.sh \
     && mkdir -p /tmp/terrawindow-cache
