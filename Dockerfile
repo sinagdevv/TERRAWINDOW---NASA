@@ -23,7 +23,6 @@ RUN apt-get update \
 COPY solar_geometry_engine ./solar_geometry_engine
 COPY backend ./backend
 COPY docs/SCIENTIFIC_REFERENCES.md ./docs/SCIENTIFIC_REFERENCES.md
-COPY scripts/provision_render_data.py ./scripts/provision_render_data.py
 COPY scripts/start-render.sh ./scripts/start-render.sh
 
 RUN python -m pip install --no-cache-dir \
@@ -31,6 +30,7 @@ RUN python -m pip install --no-cache-dir \
       './backend/geoprocessing[layer4]' \
       ./backend/gateway \
       ./backend/data_integration
+COPY scripts/provision_render_data.py ./scripts/provision_render_data.py
 RUN python ./scripts/provision_render_data.py
 RUN chmod +x ./scripts/start-render.sh && mkdir -p /tmp/terrawindow-cache
 

@@ -27,7 +27,7 @@ RASTERS = [
 KERNEL_URLS = {
     "de440s.bsp": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/de440s.bsp",
     "earth_000101_270208_261113.bpc": "https://naif.jpl.nasa.gov/pub/naif/JUICE/kernels/pck/earth_000101_270208_261113.bpc",
-    "mar099s.bsp": "https://naif.jpl.nasa.gov/pub/naif/MARS/kernels/spk/mar099s.bsp",
+    "mar099s.bsp": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/satellites/mar099s.bsp",
     "mars_iau2000_v1.tpc": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/mars_iau2000_v1.tpc",
     "moon_de440_250416.tf": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/fk/satellites/moon_de440_250416.tf",
     "moon_pa_de440_200625.bpc": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/moon_pa_de440_200625.bpc",
