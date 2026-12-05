@@ -38,7 +38,7 @@ export function AboutModal({ open, onClose }: { open: boolean; onClose: () => vo
               <ul className="mt-2 space-y-1 text-[13px] text-silver-400">{state.stored.map((d) => <li key={d.id}><span className="text-silver-200">{d.name}</span> · {d.body} · {d.nominal_resolution_m} m · {d.ready ? 'validated' : 'not validated'}</li>)}</ul>
             </>
           ) : (
-            <p>{state.status === 'checking' ? 'Checking for the Layer 2/3 service…' : 'The service is not running. Nothing is measured or computed, and every screen that needs it says so. Example sites and sample figures remain, labelled illustrative.'}</p>
+            <p>{state.status === 'waking' ? 'Starting the scientific service. The first request after inactivity may take a little longer.' : 'The service is not running. Nothing is measured or computed, and every screen that needs it says so. Example sites and sample figures remain, labelled illustrative.'}</p>
           )}
           <p className="mt-2 text-[13px] text-silver-400">Computed results (rehearsal windows and suitability assessments) come from the solar-geometry and evidence engines. They are computed from stored data, not validated against observations, and not stored: Layer 6 (research storage and reporting) is not connected. Assessment thresholds are assumptions you can change, and a pass means only that your thresholds were met. On Mars, terrain is measured from MOLA and the Layer 4 grid (1.85 km) is coarser than the terrain grid (463 m).</p>
         </div>
@@ -84,7 +84,7 @@ export function AppShell({ screen, children }: { screen: Screen; children: React
   const ctx = PLANET_CONTEXT[planet]
   const marsReady = backend.status === 'online' && backend.stored.some((d) => d.body === 'mars' && d.ready)
   const evidence = useEvidence()
-  const status = contextStatus(planet, screen, backend.status, marsReady, evidenceSnapshot(planet, screen, evidence.rehearsal, evidence.assessments))
+  const status = contextStatus(planet, screen, backend.status === 'waking' ? 'checking' : backend.status, marsReady, evidenceSnapshot(planet, screen, evidence.rehearsal, evidence.assessments))
   const [about, setAbout] = useState(false)
   const main = useRef<HTMLElement>(null)
   const nav = useRef<HTMLUListElement>(null)

@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: terrawindow-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: TERRAWINDOW_DATA_DIR
+        value: /app/backend/data
+      - key: TWGEO_DATA_DIR
+        value: /app/backend/data
+      - key: TWGEO_CACHE_DIR
+        value: /tmp/terrawindow-cache
+      - key: TWGEO_KERNEL_DIR
+        value: /app/solar_geometry_engine/kernels/kernels
+      - key: TWGEO_MARS_MEGDR32_DIR
+        value: /app/solar_geometry_engine/data/mars/mola_megdr/source
+      - key: TWGEO_CORS_ORIGINS
+        value: https://terrawindow.vercel.app
+      - key: GATEWAY_ALLOWED_ORIGINS
+        value: https://terrawindow.vercel.app
+      - key: GATEWAY_MAX_HEAVY
+        value: "1"

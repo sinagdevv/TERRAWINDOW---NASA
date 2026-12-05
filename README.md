@@ -254,6 +254,7 @@ Vercel frontend ──HTTPS──> Cloudflare quick tunnel ──> restricted ga
 ..\.venv\Scripts\python -m terrawindow_geo.cli check
 # 1. scientific API, loopback only, with the verified resource limits (backend\geoprocessing)
 $env:TWGEO_MAX_PATCH_PIXELS=4000000; $env:NUMBA_NUM_THREADS=2
+$env:TWGEO_MARS_MEGDR32_DIR="..\..\solar_geometry_engine\data\mars\mola_megdr\source"
 ..\.venv\Scripts\python -m uvicorn terrawindow_geo.api.app:app --host 127.0.0.1 --port 8000 --workers 1 --limit-concurrency 8 --no-server-header
 # 2. gateway (backend\gateway)
 ..\.venv\Scripts\python -m uvicorn terrawindow_gateway.app:app --host 127.0.0.1 --port 8787 --workers 1 --no-server-header
@@ -490,7 +491,7 @@ TERRAWINDOW is an independent entry. It is **not affiliated with or officially e
 
 ## AI assistance disclosure
 
-TERRAWINDOW was developed with AI coding assistants (Claude Code, Anthropic, in the development session that produced the integration and this documentation). AI assistance was used for **coding, debugging, UI and UX implementation, writing and running tests, browser testing, documentation, and research assistance** (finding sources and checking citation metadata against live records). It is not a source of scientific data or evidence: the datasets come from NASA, ESA/Copernicus and NAIF; numerical results come from the repository's own code, tested against synthetic cases and independent calculations; no AI model validated a scientific conclusion; and nothing was generated or verified by NASA. The project owner's commits carry no AI co-author trailers, so this section is the disclosure. Other contributors' tools are not recorded here and should be added by them. The Space Apps [Project Submission Guide](https://www.spaceappschallenge.org/resources/project-submission-guide/) asks teams to say where and how Super Intelligence (SI) was used, to acknowledge it in code and data descriptions, to use it as a tool rather than to devise the idea, and not to use NASA branding in generated content. The project concept comes from the team's original proposal; the team should confirm this statement. See [the submission draft](docs/SPACE_APPS_SUBMISSION.md).
+TERRAWINDOW was developed with AI coding assistants (Claude Code, Anthropic, in the development session that produced the integration and this documentation). OpenAI Codex assisted with the later deployment performance and security restoration, including build-time cache warmup, cross-platform path validation, tests, and deployment documentation. AI assistance was used for **coding, debugging, UI and UX implementation, writing and running tests, browser testing, documentation, and research assistance** (finding sources and checking citation metadata against live records). It is not a source of scientific data or evidence: the datasets come from NASA, ESA/Copernicus and NAIF; numerical results come from the repository's own code, tested against synthetic cases and independent calculations; no AI model validated a scientific conclusion; and nothing was generated or verified by NASA. The project owner's commits carry no AI co-author trailers, so this section is the disclosure. Other contributors' tools are not recorded here and should be added by them. The Space Apps [Project Submission Guide](https://www.spaceappschallenge.org/resources/project-submission-guide/) asks teams to say where and how Super Intelligence (SI) was used, to acknowledge it in code and data descriptions, to use it as a tool rather than to devise the idea, and not to use NASA branding in generated content. The project concept comes from the team's original proposal; the team should confirm this statement. See [the submission draft](docs/SPACE_APPS_SUBMISSION.md).
 
 ## Contributors
 
@@ -503,4 +504,4 @@ Credits follow the repository's commit history.
 
 ## License
 
-No license file has been added to this repository yet.
+Original TERRAWINDOW software is licensed under the [MIT License](LICENSE). Third-party datasets, SPICE kernels, and dependencies retain their own licenses, notices, and attribution; they are not relicensed by this file. See [scientific references](docs/SCIENTIFIC_REFERENCES.md) and the dataset manifests.

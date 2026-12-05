@@ -23,6 +23,7 @@ node_modules/
 # Local tooling
 .env
 .env.*
+!.env.render.example
 .remember/
 .claude/
 .DS_Store

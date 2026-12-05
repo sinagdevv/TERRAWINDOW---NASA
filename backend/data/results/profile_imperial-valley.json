@@ -40,7 +40,7 @@
     "dataset_id": "imperial-valley-copernicus-glo30",
     "dataset_name": "Copernicus DEM GLO-30 (public COGs on AWS Open Data): region 'imperial-valley'",
     "sources": [
-      "C:\\Users\\Gab\\Documents\\GitHub\\Supernobai-NASA\\backend\\data\\earth\\regions\\imperial-valley_copernicus-glo30.tif"
+      "backend/data/earth/regions/imperial-valley_copernicus-glo30.tif"
     ],
     "citation": "European Space Agency (2024). Copernicus Global Digital Elevation Model. Distributed by OpenTopography. https://doi.org/10.5069/G9028PQB",
     "native_crs": "EPSG:4326",
