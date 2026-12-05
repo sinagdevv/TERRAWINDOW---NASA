@@ -8,7 +8,7 @@ This is an infrastructure-only deployment path for the existing scientific API a
 |---|---|
 | Name | `terrawindow-api` |
 | Runtime | Docker |
-| Branch | `deploy/render-production` |
+| Branch | `main` |
 | Dockerfile | `./Dockerfile` |
 | Docker context | `.` (repository root) |
 | Plan | `free` ($0; 512 MiB RAM, 0.1 CPU) |
